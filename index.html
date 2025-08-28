@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luscombe 8E Weight & Balance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header h2 {
+            margin: 5px 0 0 0;
+            font-size: 18px;
+            font-weight: normal;
+        }
+        .wb-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+        }
+        .wb-table th {
+            background: #34495e;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #2c3e50;
+        }
+        .wb-table td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #bdc3c7;
+        }
+        .wb-table tr:nth-child(even) {
+            background: #ecf0f1;
+        }
+        .input-field {
+            width: 80px;
+            padding: 4px;
+            border: 1px solid #bdc3c7;
+            border-radius: 3px;
+            text-align: center;
+        }
+        .calculated {
+            background: #e8f5e8;
+            font-weight: bold;
+        }
+        .limits-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        .status-ok {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-warning {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        .status-error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .result-box {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .aircraft-info {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Luscombe 8E</h1>
+            <h2>Weight & Balance</h2>
+        </div>
+
+        <div class="aircraft-info">
+            <strong>Aircraft Data:</strong> N-Number: _________ | Serial: _________ | Empty Weight: 983.25 lbs | Empty CG: 12.93" | Max Gross: 1400 lbs
+        </div>
+
+        <table class="wb-table">
+            <thead>
+                <tr>
+                    <th style="width: 40%;">Item</th>
+                    <th style="width: 15%;">Weight (lbs)</th>
+                    <th style="width: 15%;">Arm (in)</th>
+                    <th style="width: 15%;">=</th>
+                    <th style="width: 15%;">Moment (in-lbs)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="text-align: left; font-weight: bold;">Basic Empty Weight</td>
+                    <td>983.25</td>
+                    <td>12.93</td>
+                    <td>=</td>
+                    <td class="calculated" id="emptyMoment">12715.6</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">Left Seat (Pilot)</td>
+                    <td><input type="number" class="input-field" id="pilotWeight" value="190" oninput="calculate()"></td>
+                    <td>20.0</td>
+                    <td>=</td>
+                    <td class="calculated" id="pilotMoment">3800</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">Right Seat (Passenger)</td>
+                    <td><input type="number" class="input-field" id="passengerWeight" value="220" oninput="calculate()"></td>
+                    <td>20.0</td>
+                    <td>=</td>
+                    <td class="calculated" id="passengerMoment">4400</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">Fuel (Wing Tanks)</td>
+                    <td class="calculated" id="fuelWeight">45</td>
+                    <td>20.0</td>
+                    <td>=</td>
+                    <td class="calculated" id="fuelMoment">900</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding-left: 20px;">Gallons:</td>
+                    <td><input type="number" class="input-field" id="fuelGallons" value="7.5" step="0.5" oninput="calculate()"></td>
+                    <td colspan="3" style="text-align: left; font-size: 12px;">(6 lbs/gal)</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">Oil</td>
+                    <td>7.5</td>
+                    <td>-24.0</td>
+                    <td>=</td>
+                    <td class="calculated" id="oilMoment">-180</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">Baggage (max 75 lbs)</td>
+                    <td><input type="number" class="input-field" id="baggageWeight" value="0" max="75" oninput="calculate()"></td>
+                    <td>40.0</td>
+                    <td>=</td>
+                    <td class="calculated" id="baggageMoment">0</td>
+                </tr>
+                <tr style="background: #2c3e50; color: white;">
+                    <td style="text-align: left; font-weight: bold;">TOTALS</td>
+                    <td class="calculated" id="totalWeight" style="font-weight: bold;">1445.8</td>
+                    <td>CG =</td>
+                    <td>=</td>
+                    <td class="calculated" id="totalMoment" style="font-weight: bold;">21635.6</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="results">
+            <div class="result-box">
+                <div>Center of Gravity</div>
+                <div class="result-value" id="cgResult">14.96"</div>
+            </div>
+            <div class="result-box">
+                <div>Weight Status</div>
+                <div class="result-value" id="weightStatus">45.8 OVER</div>
+            </div>
+        </div>
+
+        <div class="limits-section">
+            <h3 style="margin-top: 0;">LIMITS CHECK</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <strong>Weight Limits:</strong><br>
+                    Maximum Gross: 1400 lbs<br>
+                    Current: <span id="currentWeight">1445.8</span> lbs<br>
+                    Status: <span id="weightStatusText" class="status-error">OVERWEIGHT</span>
+                </div>
+                <div>
+                    <strong>CG Limits:</strong><br>
+                    Range: 13.6" to 16.8"<br>
+                    Current: <span id="currentCG">14.96</span>"<br>
+                    Status: <span id="cgStatusText" class="status-ok">WITHIN LIMITS</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <strong>⚠️ IMPORTANT NOTES:</strong><br>
+            • Station arms verified from TCDS A-694<br>
+            • Flight is prohibited when over maximum gross weight<br>
+            • Fuel capacity: 25 gallons total (12.5 gal per wing tank)<br>
+            • Always verify weight and balance before flight
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const pilotWeight = parseFloat(document.getElementById('pilotWeight').value) || 0;
+            const passengerWeight = parseFloat(document.getElementById('passengerWeight').value) || 0;
+            const fuelGallons = parseFloat(document.getElementById('fuelGallons').value) || 0;
+            const baggageWeight = parseFloat(document.getElementById('baggageWeight').value) || 0;
+           
+            const emptyWeight = 983.25;
+            const emptyCG = 12.93;
+            const emptyMoment = emptyWeight * emptyCG;
+            const oilWeight = 7.5;
+            const maxGross = 1400;
+           
+            const fuelWeight = fuelGallons * 6;
+           
+            const pilotMoment = pilotWeight * 20.0;
+            const passengerMoment = passengerWeight * 20.0;
+            const fuelMoment = fuelWeight * 20.0;
+            const oilMoment = oilWeight * (-24.0);
+            const baggageMoment = baggageWeight * 40.0;
+           
+            const totalWeight = emptyWeight + pilotWeight + passengerWeight + fuelWeight + oilWeight + baggageWeight;
+            const totalMoment = emptyMoment + pilotMoment + passengerMoment + fuelMoment + oilMoment + baggageMoment;
+            const cg = totalMoment / totalWeight;
+           
+            document.getElementById('fuelWeight').textContent = fuelWeight.toFixed(0);
+            document.getElementById('pilotMoment').textContent = pilotMoment.toFixed(0);
+            document.getElementById('passengerMoment').textContent = passengerMoment.toFixed(0);
+            document.getElementById('fuelMoment').textContent = fuelMoment.toFixed(0);
+            document.getElementById('baggageMoment').textContent = baggageMoment.toFixed(0);
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(1);
+            document.getElementById('totalMoment').textContent = totalMoment.toFixed(0);
+            document.getElementById('cgResult').textContent = cg.toFixed(2) + '"';
+            document.getElementById('currentWeight').textContent = totalWeight.toFixed(1);
+            document.getElementById('currentCG').textContent = cg.toFixed(2);
+           
+            const weightOver = totalWeight - maxGross;
+            const weightStatusEl = document.getElementById('weightStatus');
+            const weightStatusTextEl = document.getElementById('weightStatusText');
+           
+            if (weightOver > 0) {
+                weightStatusEl.textContent = weightOver.toFixed(1) + ' OVER';
+                weightStatusEl.className = 'result-value status-error';
+                weightStatusTextEl.textContent = 'OVERWEIGHT';
+                weightStatusTextEl.className = 'status-error';
+            } else {
+                weightStatusEl.textContent = Math.abs(weightOver).toFixed(1) + ' UNDER';
+                weightStatusEl.className = 'result-value status-ok';
+                weightStatusTextEl.textContent = 'WITHIN LIMITS';
+                weightStatusTextEl.className = 'status-ok';
+            }
+           
+            const cgStatusTextEl = document.getElementById('cgStatusText');
+            if (cg < 13.6) {
+                cgStatusTextEl.textContent = 'TOO FORWARD';
+                cgStatusTextEl.className = 'status-error';
+            } else if (cg > 16.8) {
+                cgStatusTextEl.textContent = 'TOO AFT';
+                cgStatusTextEl.className = 'status-error';
+            } else {
+                cgStatusTextEl.textContent = 'WITHIN LIMITS';
+                cgStatusTextEl.className = 'status-ok';
+            }
+        }
+        calculate();
+    </script>
+</body>
+</html>
